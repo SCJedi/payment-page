@@ -1,0 +1,514 @@
+<!-- Addresses configured 2026-03-22 -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Infinite Visions AI — Payments</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg:        #0a0a0f;
+      --surface:   #12121a;
+      --card:      #1a1a28;
+      --border:    #2a2a42;
+      --accent:    #7c6af7;
+      --accent2:   #00c4b4;
+      --text:      #e8e8f0;
+      --muted:     #7a7a9a;
+      --btc:       #f7931a;
+      --usdc:      #2775ca;
+      --success:   #22c55e;
+      --radius:    12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ───────────────────────────────────────────────── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-mark {
+      width: 42px; height: 42px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; color: #fff;
+      flex-shrink: 0;
+    }
+
+    .header-text h1 {
+      font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em;
+    }
+
+    .header-text p {
+      font-size: 0.8rem; color: var(--muted); margin-top: 2px;
+    }
+
+    /* ── Main ─────────────────────────────────────────────────── */
+    main {
+      flex: 1;
+      padding: 40px 24px;
+      max-width: 960px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .intro {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    .intro h2 {
+      font-size: 1.6rem; font-weight: 700; margin-bottom: 8px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+
+    .intro p { color: var(--muted); font-size: 0.95rem; }
+
+    /* ── Amount Selector ──────────────────────────────────────── */
+    .amount-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+
+    .amount-section h3 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .amount-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .amt-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .amt-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .amt-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .custom-input-wrap {
+      display: flex; align-items: center; gap: 8px;
+    }
+
+    .custom-input-wrap span {
+      color: var(--muted); font-size: 1.1rem; font-weight: 600;
+    }
+
+    #custom-amount {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      width: 120px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    #custom-amount:focus { border-color: var(--accent); }
+    #custom-amount::placeholder { color: var(--muted); }
+
+    .rate-note {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* ── Payment Cards Grid ───────────────────────────────────── */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── Payment Card ─────────────────────────────────────────── */
+    .pay-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .coin-icon {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.85rem; flex-shrink: 0;
+    }
+
+    .btc-icon { background: rgba(247,147,26,0.15); color: var(--btc); }
+    .usdc-icon { background: rgba(39,117,202,0.15); color: var(--usdc); }
+
+    .coin-name { font-size: 1.05rem; font-weight: 700; }
+    .coin-sub  { font-size: 0.75rem; color: var(--muted); margin-top: 1px; }
+
+    .card-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      flex: 1;
+    }
+
+    /* ── QR Code ──────────────────────────────────────────────── */
+    .qr-wrap {
+      background: #fff;
+      border-radius: 10px;
+      padding: 12px;
+      display: inline-block;
+      line-height: 0;
+    }
+
+    .qr-wrap canvas { display: block; }
+
+    /* ── Address Display ──────────────────────────────────────── */
+    .address-block {
+      width: 100%;
+    }
+
+    .address-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .address-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .address-text {
+      flex: 1;
+      font-family: 'Courier New', monospace;
+      font-size: 0.72rem;
+      color: var(--text);
+      word-break: break-all;
+      line-height: 1.5;
+    }
+
+    .copy-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .copy-btn.copied { border-color: var(--success); color: var(--success); }
+
+    /* ── BTC Amount display ───────────────────────────────────── */
+    .btc-amount-display {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .btc-amount-display strong { color: var(--btc); }
+
+    /* ── Network Note ─────────────────────────────────────────── */
+    .network-note {
+      background: rgba(39,117,202,0.08);
+      border: 1px solid rgba(39,117,202,0.25);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.78rem;
+      color: #7ab3e8;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* ── Footer ───────────────────────────────────────────────── */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 18px 32px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    footer a { color: var(--accent); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── Responsive tweaks ────────────────────────────────────── */
+    @media (max-width: 480px) {
+      header { padding: 16px; }
+      main   { padding: 24px 16px; }
+      .amount-buttons { gap: 8px; }
+      .amt-btn { padding: 8px 14px; font-size: 0.88rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ───────────────────────────────────────────────── -->
+<header>
+  <div class="logo-mark">IV</div>
+  <div class="header-text">
+    <h1>Infinite Visions AI</h1>
+    <p>Secure Payments Portal</p>
+  </div>
+</header>
+
+<!-- ── Main ─────────────────────────────────────────────────── -->
+<main>
+  <div class="intro">
+    <h2>Send Payment</h2>
+    <p>Choose an amount below, then pay via Bitcoin or USDC on Base.</p>
+  </div>
+
+  <!-- Amount selector -->
+  <div class="amount-section">
+    <h3>Select Amount (USD)</h3>
+    <div class="amount-buttons">
+      <button class="amt-btn" data-usd="50"  onclick="selectAmount(50)">$50</button>
+      <button class="amt-btn" data-usd="100" onclick="selectAmount(100)">$100</button>
+      <button class="amt-btn" data-usd="250" onclick="selectAmount(250)">$250</button>
+      <button class="amt-btn" data-usd="500" onclick="selectAmount(500)">$500</button>
+      <div class="custom-input-wrap">
+        <span>$</span>
+        <input
+          type="number"
+          id="custom-amount"
+          placeholder="Custom"
+          min="1"
+          step="1"
+          oninput="selectCustomAmount(this.value)"
+          onfocus="clearPreset()"
+        >
+      </div>
+    </div>
+    <p class="rate-note">
+      BTC/USD rate is approximate — verify final BTC amount before sending.
+      Rate used: <span id="rate-display">$85,000</span>/BTC.
+    </p>
+  </div>
+
+  <!-- Payment cards -->
+  <div class="cards-grid">
+
+    <!-- BTC Card -->
+    <div class="pay-card">
+      <div class="card-header">
+        <div class="coin-icon btc-icon">&#x20BF;</div>
+        <div>
+          <div class="coin-name">Bitcoin (BTC)</div>
+          <div class="coin-sub">Native SegWit · mainnet</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="qr-wrap">
+          <canvas id="btc-qr"></canvas>
+        </div>
+        <div id="btc-amount-label" class="btc-amount-display">
+          Select an amount above to generate BTC QR
+        </div>
+        <div class="address-block">
+          <div class="address-label">BTC Address</div>
+          <div class="address-row">
+            <span class="address-text" id="btc-addr-text">bc1q5lgz8vqlgxxutehppq82wmspggn8duksyw29gj</span>
+            <button class="copy-btn" id="btc-copy-btn" onclick="copyAddr('btc')">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- USDC Card -->
+    <div class="pay-card">
+      <div class="card-header">
+        <div class="coin-icon usdc-icon">$</div>
+        <div>
+          <div class="coin-name">USDC on Base</div>
+          <div class="coin-sub">ERC-20 · Base L2 (Coinbase)</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="qr-wrap">
+          <canvas id="usdc-qr"></canvas>
+        </div>
+        <div class="network-note">
+          Send USDC on <strong>Base network</strong> (Coinbase L2) only.<br>
+          Do NOT send from Ethereum mainnet or other chains.
+        </div>
+        <div class="address-block">
+          <div class="address-label">USDC Address (Base)</div>
+          <div class="address-row">
+            <span class="address-text" id="usdc-addr-text">0x4e74011e6375D38B4beBF72E9D24F53A1950014F</span>
+            <button class="copy-btn" id="usdc-copy-btn" onclick="copyAddr('usdc')">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /cards-grid -->
+</main>
+
+<!-- ── Footer ───────────────────────────────────────────────── -->
+<footer>
+  Powered by <strong>ARIA</strong> — Infinite Visions AI &nbsp;|&nbsp;
+  Payments are final and non-refundable.
+</footer>
+
+<script>
+  // ── Configuration ────────────────────────────────────────────
+  const BTC_ADDRESS  = 'bc1q5lgz8vqlgxxutehppq82wmspggn8duksyw29gj';
+  const USDC_ADDRESS = '0x4e74011e6375D38B4beBF72E9D24F53A1950014F';
+
+  // Approximate BTC/USD rate — update periodically or fetch live
+  const BTC_USD_RATE = 85000;
+
+  // ── State ────────────────────────────────────────────────────
+  let selectedUSD = null;
+
+  // ── Init ─────────────────────────────────────────────────────
+  document.getElementById('rate-display').textContent =
+    '$' + BTC_USD_RATE.toLocaleString();
+
+  renderQR('btc-qr',  BTC_ADDRESS,  200);
+  renderQR('usdc-qr', USDC_ADDRESS, 200);
+
+  // ── Amount selection ─────────────────────────────────────────
+  function selectAmount(usd) {
+    selectedUSD = usd;
+    document.querySelectorAll('.amt-btn').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.usd) === usd);
+    });
+    document.getElementById('custom-amount').value = '';
+    updateBtcQR(usd);
+  }
+
+  function selectCustomAmount(val) {
+    const usd = parseFloat(val);
+    if (!isNaN(usd) && usd > 0) {
+      selectedUSD = usd;
+      document.querySelectorAll('.amt-btn').forEach(b => b.classList.remove('active'));
+      updateBtcQR(usd);
+    }
+  }
+
+  function clearPreset() {
+    document.querySelectorAll('.amt-btn').forEach(b => b.classList.remove('active'));
+  }
+
+  function updateBtcQR(usd) {
+    const btcAmount = (usd / BTC_USD_RATE).toFixed(8);
+    const bip21 = 'bitcoin:' + BTC_ADDRESS + '?amount=' + btcAmount;
+    renderQR('btc-qr', bip21, 200);
+    document.getElementById('btc-amount-label').innerHTML =
+      '<strong>' + btcAmount + ' BTC</strong> ≈ $' + usd.toLocaleString() +
+      ' USD <span style="font-size:0.7rem">(verify rate)</span>';
+  }
+
+  // ── QR Rendering ─────────────────────────────────────────────
+  function renderQR(canvasId, text, size) {
+    const canvas = document.getElementById(canvasId);
+    QRCode.toCanvas(canvas, text, {
+      width: size,
+      margin: 1,
+      color: { dark: '#000000', light: '#ffffff' },
+      errorCorrectionLevel: 'M',
+    }, function(err) {
+      if (err) console.error('QR error for', canvasId, err);
+    });
+  }
+
+  // ── Copy to clipboard ─────────────────────────────────────────
+  function copyAddr(coin) {
+    const addr = coin === 'btc' ? BTC_ADDRESS : USDC_ADDRESS;
+    const btn  = document.getElementById(coin + '-copy-btn');
+    navigator.clipboard.writeText(addr).then(() => {
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    }).catch(() => {
+      // Fallback for non-HTTPS
+      const ta = document.createElement('textarea');
+      ta.value = addr;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+</script>
+
+</body>
+</html>
